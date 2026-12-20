@@ -12,7 +12,7 @@ Common sample 1959–2007 (before the zero lower bound), latest vintage 2026-11.
 | `04_var_svar.ipynb` | VAR, Cholesky SVAR | dynamics; a causal shock from timing assumptions; shows the price puzzle | done |
 | `05_favar.ipynb` | FAVAR (Bernanke, Boivin & Eliasz 2005) | information from ~120 series through factors | done |
 | `06_bvar.ipynb` | Bayesian VAR, Minnesota prior | shrinkage: many variables and long lags without overfitting | done |
-| `07_proxy_svar.ipynb` | Proxy SVAR / SVAR-IV | identification by an external high-frequency instrument | planned |
+| `07_proxy_svar.ipynb` | Proxy SVAR / SVAR-IV | identification by an external high-frequency instrument | done |
 | `08_forecast_race.ipynb` | all | real-time out-of-sample forecasts using the vintages | planned |
 
 `var_tools.py` holds the VAR code shared by all notebooks (OLS VAR, lag selection, stability, Cholesky responses,
@@ -20,6 +20,13 @@ residual bootstrap, Kilian's (1998) bias-corrected bootstrap), written out in nu
 notebook 04 checks it against statsmodels. `bvar_tools.py` holds the Bayesian VAR (Minnesota and sum-of-coefficients priors as dummy observations, closed-form
 posterior, marginal likelihood for the tightness). `favar_tools.py` holds the FAVAR steps (panel, BBE identification,
 loadings) and reproduces the [FAVAR-BBE-FRED-MD](https://github.com/mandarpriya/FAVAR-BBE-FRED-MD) replication exactly.
+`proxy_tools.py` holds the proxy SVAR (impact vector from the instrument, first-stage F, moving-block bootstrap of
+Jentsch & Lunsford 2019).
+
+**Instrument data, not included.** Notebook 07 reads `Instruments_web.xlsx` (Miranda-Agrippino & Ricco 2021) and
+`MirandaAgrippino2017_UnsurprisingShocks_OrthogonalSurprises.xlsx` (for the Gertler–Karadi FF4 series) from
+`~/Downloads`; both are on the Code & Data page of silviamirandaagrippino.com. Change `DATA` in the notebook if
+they are elsewhere.
 
 ## Results so far
 
@@ -39,6 +46,20 @@ loadings) and reproduces the [FAVAR-BBE-FRED-MD](https://github.com/mandarpriya/
 * **Kilian's bias correction** makes the small VARs' responses more persistent (it lengthens the price puzzle) and
   changes the FAVAR little.
 
+**Identification by instrument** (notebook 07): the same VAR4, the shock identified with monthly high-frequency
+surprises (1991–2007 overlap) instead of the Cholesky timing restriction.
+
+| VAR4, response at 12 / 48 months | Cholesky | Proxy: FF4, raw surprise | Proxy: MPI, information-robust |
+|---|---|---|---|
+| Industrial production (%) | −0.25 / −0.26 | +0.03 / −0.09 | −0.25 / −0.13 |
+| CPI (%) | +0.08 / +0.03 | +0.05 / +0.11 | −0.08 / −0.14 |
+| First-stage robust F | | 24.3 | 13.8 |
+
+* **Raw FF4 surprises** carry the Fed's information: output rises on impact and prices drift up after a "tightening".
+* **MPI** (FF4 purged of the Greenbook information) gives falling output and **no price puzzle in the small VAR**:
+  better identification does what more information did in the FAVAR and BVAR19.
+* The bands are wide (instrument only 1991–2007, MPI below the strict weak-instrument threshold of about 23).
+
 ## Setup
 
 ```bash
@@ -49,6 +70,8 @@ pip install -r requirements.txt     # includes fredmd-realtime from GitHub
 
 ## References
 
+* Gertler, M. & Karadi, P. (2015). Monetary policy surprises, credit costs, and economic activity. *American
+  Economic Journal: Macroeconomics* 7(1), 44–76.
 * Miranda-Agrippino, S. & Ricco, G. (2021). The transmission of monetary policy shocks. *American Economic Journal:
   Macroeconomics* 13(3), 74–107.
 * Christiano, L., Eichenbaum, M. & Evans, C. (1999). Monetary policy shocks: what have we learned and to what end?
