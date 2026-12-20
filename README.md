@@ -10,20 +10,31 @@ Common sample 1959–2007 (before the zero lower bound), latest vintage 2026-11.
 | Notebook | Model | What it adds | Status |
 |---|---|---|---|
 | `04_var_svar.ipynb` | VAR, Cholesky SVAR | dynamics; a causal shock from timing assumptions; shows the price puzzle | done |
-| `05_favar.ipynb` | FAVAR (Bernanke, Boivin & Eliasz 2005) | information from ~120 series through factors | planned |
+| `05_favar.ipynb` | FAVAR (Bernanke, Boivin & Eliasz 2005) | information from ~120 series through factors | done |
 | `06_bvar.ipynb` | Bayesian VAR, Minnesota prior | shrinkage: many variables and long lags without overfitting | planned |
 | `07_proxy_svar.ipynb` | Proxy SVAR / SVAR-IV | identification by an external high-frequency instrument | planned |
 | `08_forecast_race.ipynb` | all | real-time out-of-sample forecasts using the vintages | planned |
 
 `var_tools.py` holds the VAR code shared by all notebooks (OLS VAR, lag selection, stability, Cholesky responses,
-residual bootstrap), written out in numpy so each step can be read; notebook 04 checks it against statsmodels.
+residual bootstrap, Kilian's (1998) bias-corrected bootstrap), written out in numpy so each step can be read;
+notebook 04 checks it against statsmodels. `favar_tools.py` holds the FAVAR steps (panel, BBE identification,
+loadings) and reproduces the [FAVAR-BBE-FRED-MD](https://github.com/mandarpriya/FAVAR-BBE-FRED-MD) replication exactly.
 
-## First result (notebook 04)
+## Results so far
 
-After a 25 bp tightening, a 3- or 4-variable Cholesky SVAR on 1959–2007 gives an industrial-production trough of
-about −0.27 % after 16 months, but consumer prices **rise** for years (+0.09 % at 12 months, bootstrap band above
-zero): the price puzzle. Adding commodity prices helps little on this sample; on BBE's 1959–2001 sample the CPI
-response at 48 months goes from +0.05 % (3 variables) to −0.06 % (with commodity prices) to −0.26 % in the FAVAR.
+25 bp funds-rate shock, 1959–2007, vintage 2026-11, Cholesky identification, 13 lags:
+
+| Response at 12 / 48 months | VAR3 [IP, CPI, FFR] | VAR4 (+ commodity prices) | FAVAR (K = 3) |
+|---|---|---|---|
+| Industrial production (%) | −0.24 / −0.26 | −0.25 / −0.26 | −0.48 / −0.16 |
+| CPI (%) | +0.09 / +0.07 | +0.08 / +0.03 | +0.02 / −0.20 |
+| Funds rate (pp) | 0.11 / 0.03 | 0.10 / 0.02 | 0.00 / −0.04 |
+
+* **Price puzzle.** In the small VARs the price level rises for years after a tightening (90 % band above zero at
+  12 months). The FAVAR, with the same timing assumption and the same number of VAR variables, removes most of it.
+* **Output.** The FAVAR gives a larger, hump-shaped fall with a trough after about a year.
+* **Kilian's bias correction** makes the small VARs' responses more persistent (it lengthens the price puzzle) and
+  changes the FAVAR little: the puzzle is a matter of missing information, not small-sample bias.
 
 ## Setup
 
