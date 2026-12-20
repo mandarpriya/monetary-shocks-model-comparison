@@ -1,8 +1,7 @@
 # monetary-shocks-model-comparison
-
 "One US monetary policy shock, estimated with a sequence of models on the same data, each fixing a specific
 weakness of the one before: VAR → SVAR → FAVAR → BVAR, then identification by an external instrument and a
-real-time forecast race. Framed after Miranda-Agrippino & Ricco (2021)".
+real-time forecast race. Framed after Miranda-Agrippino & Ricco (2021)."
 
 Data: [fredmd-realtime](https://github.com/mandarpriya/fredmd-realtime), every FRED-MD vintage since 1999-08.
 Common sample 1959–2007 (before the zero lower bound), latest vintage 2026-11.
