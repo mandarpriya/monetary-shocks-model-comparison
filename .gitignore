@@ -1,0 +1,12 @@
+# Python environment, caches and build output
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Editor and OS files
+.vscode/
+.DS_Store

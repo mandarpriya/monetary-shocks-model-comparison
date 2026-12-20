@@ -1,0 +1,9 @@
+fredmd-realtime @ git+https://github.com/mandarpriya/fredmd-realtime
+numpy
+pandas
+pyarrow
+scipy
+statsmodels
+matplotlib
+ipykernel
+openpyxl
