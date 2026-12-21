@@ -13,7 +13,7 @@ Common sample 1959–2007 (before the zero lower bound), latest vintage 2026-11.
 | `06_bvar.ipynb` | Bayesian VAR, Minnesota prior | shrinkage: many variables and long lags without overfitting | done |
 | `07_proxy_svar.ipynb` | Proxy SVAR / SVAR-IV | identification by an external high-frequency instrument | done |
 | `08_forecast_race.ipynb` | all | real-time out-of-sample forecasts using the vintages | done |
-| `09_full_sample.ipynb` | VAR, BVAR, FAVAR, proxy SVAR | 1959–2026: 1-year rate as policy variable, credit spread, oil price, core CPI; COVID down-weighted (Lenza & Primiceri 2022) | planned |
+| `09_full_sample.ipynb` | VAR, BVAR, FAVAR, proxy SVAR | 1959–2026: 1-year rate as policy variable, credit spread, oil price, core CPI; COVID down-weighted (Lenza & Primiceri 2022) | done |
 | `10_state_dependence.ipynb` | smooth-transition local projections (Tenreyro & Thwaites 2016) | does policy work differently in recessions and expansions, tightenings and easings? | planned |
 
 `var_tools.py` holds the VAR code shared by all notebooks (OLS VAR, lag selection, stability, Cholesky responses,
@@ -22,6 +22,8 @@ notebook 04 checks it against statsmodels. `bvar_tools.py` holds the Bayesian VA
 posterior, marginal likelihood for the tightness). `favar_tools.py` holds the FAVAR steps (panel, BBE identification,
 loadings) and reproduces the [FAVAR-BBE-FRED-MD](https://github.com/mandarpriya/FAVAR-BBE-FRED-MD) replication exactly.
 `forecast_tools.py` runs the real-time forecast race (each origin estimated only on its own vintage).
+`full_sample_tools.py` builds the 1959–2026 data and holds the VAR with COVID dummies and the BVAR with the
+Lenza–Primiceri (2022) COVID volatility scaling.
 `proxy_tools.py` holds the proxy SVAR (impact vector from the instrument, first-stage F, moving-block bootstrap of
 Jentsch & Lunsford 2019).
 
@@ -80,6 +82,26 @@ better), all origins except 2008-12:
 * Averaging the four models (equal weights or weights by past accuracy) avoids the worst outcomes and is at or just
   below the AR at short horizons, but does not beat the best single model in each row: insurance, not a winner.
 
+**The full sample, 1959–2026** (notebook 09): 1-year rate (GS1) as policy variable, VAR7 with oil, core CPI and a
+credit spread, COVID handled by dummies (OLS) and volatility scaling (BVAR), October 2025 CPI interpolated.
+25 bp shock to the 1-year rate, response at 12 / 48 months:
+
+| | IP (%) | CPI (%) | Core CPI (%) |
+|---|---|---|---|
+| VAR7, Cholesky | −0.08 / −0.14 | +0.09 / +0.11 | +0.09 / +0.15 |
+| FAVAR (1-year rate), Cholesky | −0.20 / −0.11 | +0.13 / +0.11 | |
+| Proxy SVAR, FF4 instrument | −0.20 / +0.13 | −0.19 / −0.58 | −0.16 / −0.52 |
+| VAR7 cut at 2007, funds rate | −0.29 / −0.24 | +0.06 / −0.01 | +0.06 / +0.03 |
+
+* With timing (Cholesky) identification the price puzzle returns in the full sample, even in the FAVAR, and the
+  output effect is much weaker than before 2008. Starting in 1979 removes most of the puzzle.
+* The FF4 instrument (robust F 19) still gives falling prices; MPI is weak for the 1-year rate (robust F 6.2).
+* COVID shocks were 4.5, 8.6 and 3.1 times normal size in March–May 2020 (half-life about six months); the scaling
+  raises the marginal likelihood by about 250 log points but barely changes the responses.
+
+**External data for notebook 09** (in `~/Downloads`, not in the repo): `CPI_Data.xlsx` (BLS series CUSR0000SA0L1E,
+core CPI), `GS2.csv` (FRED), `WuXiaShadowRate.xlsx` (Atlanta Fed).
+
 ## Setup
 
 ```bash
@@ -102,5 +124,7 @@ pip install -r requirements.txt     # includes fredmd-realtime from GitHub
   Economic Review* 36(5), 975–1000.
 * Bernanke, B. S., Boivin, J. & Eliasz, P. (2005). Measuring the effects of monetary policy: a factor-augmented
   vector autoregressive (FAVAR) approach. *Quarterly Journal of Economics* 120(1), 387–422.
+* Lenza, M. & Primiceri, G. E. (2022). How to estimate a vector autoregression after March 2020. *Journal of
+  Applied Econometrics* 37(4), 688–699.
 * McCracken, M. W. & Ng, S. (2016). FRED-MD: A monthly database for macroeconomic research. *Journal of Business &
   Economic Statistics* 34(4), 574–589.
