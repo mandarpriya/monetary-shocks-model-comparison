@@ -14,7 +14,8 @@ Common sample 1959–2007 (before the zero lower bound), latest vintage 2026-11.
 | `07_proxy_svar.ipynb` | Proxy SVAR / SVAR-IV | identification by an external high-frequency instrument | done |
 | `08_forecast_race.ipynb` | all | real-time out-of-sample forecasts using the vintages | done |
 | `09_full_sample.ipynb` | VAR, BVAR, FAVAR, proxy SVAR | 1959–2026: 1-year rate as policy variable, credit spread, oil price, core CPI; COVID down-weighted (Lenza & Primiceri 2022) | done |
-| `10_state_dependence.ipynb` | smooth-transition local projections (Tenreyro & Thwaites 2016) | does policy work differently in recessions and expansions, tightenings and easings? | planned |
+| `10a_tenreyro_thwaites.ipynb` | smooth-transition local projections (Tenreyro & Thwaites 2016) | replication: is policy weaker in recessions? | done |
+| `10b_state_dependence.ipynb` | the same, on monthly FRED-MD 1960–2026 | state dependence and hikes vs cuts with our identified shock | done |
 
 `var_tools.py` holds the VAR code shared by all notebooks (OLS VAR, lag selection, stability, Cholesky responses,
 residual bootstrap, Kilian's (1998) bias-corrected bootstrap), written out in numpy so each step can be read;
@@ -24,6 +25,8 @@ loadings) and reproduces the [FAVAR-BBE-FRED-MD](https://github.com/mandarpriya/
 `forecast_tools.py` runs the real-time forecast race (each origin estimated only on its own vintage).
 `full_sample_tools.py` builds the 1959–2026 data and holds the VAR with COVID dummies and the BVAR with the
 Lenza–Primiceri (2022) COVID volatility scaling.
+`stlp_tools.py` is a Python port of Tenreyro & Thwaites' smooth-transition local projections (with Driscoll–Kraay
+standard errors and their block bootstrap); their data are in `data/tenreyro_thwaites/` (CC-BY 4.0).
 `proxy_tools.py` holds the proxy SVAR (impact vector from the instrument, first-stage F, moving-block bootstrap of
 Jentsch & Lunsford 2019).
 
@@ -99,6 +102,17 @@ credit spread, COVID handled by dummies (OLS) and volatility scaling (BVAR), Oct
 * COVID shocks were 4.5, 8.6 and 3.1 times normal size in March–May 2020 (half-life about six months); the scaling
   raises the marginal likelihood by about 250 log points but barely changes the responses.
 
+**State dependence** (notebooks 10a–10b):
+
+* *Replication* (1969–2002, Romer & Romer shocks): their shocks are reproduced exactly; after a 1 pp tightening GDP
+  falls by up to 0.84 % in expansions but 0.31 % in recessions, the price level falls clearly only in expansions.
+  The GDP difference is not significant with corrected inference (t ≈ −1.1); the price difference is (t ≈ −2.4 at
+  12 quarters). Two indexing details in their MATLAB code are documented; fixing the scaling one strengthens their
+  result.
+* *Monthly 1960–2026* (VAR7 shock, 25 bp): no support for weaker effects in recessions; the point estimates point
+  the other way, but nothing is significant.
+* *Hikes vs cuts:* in both datasets tightenings lower output and cuts do little, the more robust asymmetry.
+
 **External data for notebook 09** (in `~/Downloads`, not in the repo): `CPI_Data.xlsx` (BLS series CUSR0000SA0L1E,
 core CPI), `GS2.csv` (FRED), `WuXiaShadowRate.xlsx` (Atlanta Fed).
 
@@ -126,5 +140,7 @@ pip install -r requirements.txt     # includes fredmd-realtime from GitHub
   vector autoregressive (FAVAR) approach. *Quarterly Journal of Economics* 120(1), 387–422.
 * Lenza, M. & Primiceri, G. E. (2022). How to estimate a vector autoregression after March 2020. *Journal of
   Applied Econometrics* 37(4), 688–699.
+* Tenreyro, S. & Thwaites, G. (2016). Pushing on a string: US monetary policy is less powerful in recessions.
+  *American Economic Journal: Macroeconomics* 8(4), 43–74.
 * McCracken, M. W. & Ng, S. (2016). FRED-MD: A monthly database for macroeconomic research. *Journal of Business &
   Economic Statistics* 34(4), 574–589.
