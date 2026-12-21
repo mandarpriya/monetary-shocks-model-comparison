@@ -77,6 +77,8 @@ better), all origins except 2008-12:
   is hard to beat with any model.
 * In December 2008 the medium BVAR turned explosive (largest root 1.21), driven by the monetary base, which grew by
   20–26 log points a month; without the base it is stable.
+* Averaging the four models (equal weights or weights by past accuracy) avoids the worst outcomes and is at or just
+  below the AR at short horizons, but does not beat the best single model in each row: insurance, not a winner.
 
 ## Setup
 

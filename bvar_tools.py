@@ -58,8 +58,12 @@ def _log_c(Ys, Xs):
     Bh = np.linalg.solve(XtX, Xs.T @ Ys)
     S = (Ys - Xs @ Bh).T @ (Ys - Xs @ Bh)
     v = T - k
-    return (-n * v / 2 * np.log(np.pi) + multigammaln(v / 2, n)
-            - n / 2 * np.linalg.slogdet(XtX)[1] - v / 2 * np.linalg.slogdet(S)[1])
+    # On macOS numpy's Accelerate backend can raise spurious floating-point warnings in slogdet; they are
+    # silenced here, and a result that is genuinely not finite is caught in choose_lambda instead.
+    with np.errstate(all="ignore"):
+        logdet_X = np.linalg.slogdet(XtX)[1]
+        logdet_S = np.linalg.slogdet(S)[1]
+    return (-n * v / 2 * np.log(np.pi) + multigammaln(v / 2, n) - n / 2 * logdet_X - v / 2 * logdet_S)
 
 
 def fit_bvar(Y, p, lam, tau="10lam", delta=1.0):
@@ -85,6 +89,12 @@ def choose_lambda(Y, p, grid=None, **kw):
     import pandas as pd
     grid = np.round(np.exp(np.linspace(np.log(0.02), np.log(2.0), 41)), 4) if grid is None else grid
     ml = pd.Series({lam: fit_bvar(Y, p, lam, **kw)["log_ml"] for lam in grid}, name="log ML")
+    bad = ~np.isfinite(ml.values)
+    if bad.all():
+        raise ValueError("log marginal likelihood is not finite for any lambda in the grid")
+    if bad.any():
+        print(f"choose_lambda: log ML not finite for lambda = {ml.index[bad].tolist()}; those values are skipped")
+    ml[bad] = np.nan
     return float(ml.idxmax()), ml
 
 

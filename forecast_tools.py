@@ -213,3 +213,31 @@ def score(fc, bench="AR"):
             p = np.nan if m == bench else dm_test(e.values, b.values, h)[1]
             out.append((var, h, m, rel, p, len(e), rb))
     return pd.DataFrame(out, columns=["variable", "h", "model", "rel_rmse", "dm_p", "n", "bench_rmse"])
+
+
+def combine(fc, models, min_history=24):
+    """Forecast combinations of `models`, added as two new models:
+      "Mean"      equal-weight average of the models' forecasts;
+      "Inv-MSE"   weights proportional to 1 / MSE (Bates & Granger 1969), each MSE computed only from the
+                  forecasts whose target month lies at or before the origin's T (errors known at the time); equal
+                  weights until every model has `min_history` such errors.
+    Errors are measured with the outcomes of the scoring vintage, a small simplification of strict real time."""
+    base = fc[fc.model.isin(models)]
+    out = []
+    for (var, h), g in base.groupby(["variable", "h"]):
+        F = g.pivot_table(index="origin", columns="model", values="forecast")[models]
+        E = g.pivot_table(index="origin", columns="model", values="error")[models]
+        info = g.drop_duplicates("origin").set_index("origin")[["T", "target", "actual"]].loc[F.index]
+        for o in F.index:
+            known = info["target"] <= info.at[o, "T"]
+            past = E[known.values].dropna()
+            if len(past) >= min_history:
+                w = 1 / (past ** 2).mean()
+                w = w / w.sum()
+            else:
+                w = pd.Series(1 / len(models), index=models)
+            for name, fval in [("Mean", F.loc[o].mean()), ("Inv-MSE", (F.loc[o] * w).sum())]:
+                out.append((o, info.at[o, "T"], name, var, h, fval, info.at[o, "target"], info.at[o, "actual"]))
+    comb = pd.DataFrame(out, columns=["origin", "T", "model", "variable", "h", "forecast", "target", "actual"])
+    comb["error"] = comb["actual"] - comb["forecast"]
+    return pd.concat([fc, comb], ignore_index=True)
