@@ -12,13 +12,16 @@ Common sample 1959–2007 (before the zero lower bound), latest vintage 2026-11.
 | `05_favar.ipynb` | FAVAR (Bernanke, Boivin & Eliasz 2005) | information from ~120 series through factors | done |
 | `06_bvar.ipynb` | Bayesian VAR, Minnesota prior | shrinkage: many variables and long lags without overfitting | done |
 | `07_proxy_svar.ipynb` | Proxy SVAR / SVAR-IV | identification by an external high-frequency instrument | done |
-| `08_forecast_race.ipynb` | all | real-time out-of-sample forecasts using the vintages | planned |
+| `08_forecast_race.ipynb` | all | real-time out-of-sample forecasts using the vintages | done |
+| `09_full_sample.ipynb` | VAR, BVAR, FAVAR, proxy SVAR | 1959–2026: 1-year rate as policy variable, credit spread, oil price, core CPI; COVID down-weighted (Lenza & Primiceri 2022) | planned |
+| `10_state_dependence.ipynb` | smooth-transition local projections (Tenreyro & Thwaites 2016) | does policy work differently in recessions and expansions, tightenings and easings? | planned |
 
 `var_tools.py` holds the VAR code shared by all notebooks (OLS VAR, lag selection, stability, Cholesky responses,
 residual bootstrap, Kilian's (1998) bias-corrected bootstrap), written out in numpy so each step can be read;
 notebook 04 checks it against statsmodels. `bvar_tools.py` holds the Bayesian VAR (Minnesota and sum-of-coefficients priors as dummy observations, closed-form
 posterior, marginal likelihood for the tightness). `favar_tools.py` holds the FAVAR steps (panel, BBE identification,
 loadings) and reproduces the [FAVAR-BBE-FRED-MD](https://github.com/mandarpriya/FAVAR-BBE-FRED-MD) replication exactly.
+`forecast_tools.py` runs the real-time forecast race (each origin estimated only on its own vintage).
 `proxy_tools.py` holds the proxy SVAR (impact vector from the instrument, first-stage F, moving-block bootstrap of
 Jentsch & Lunsford 2019).
 
@@ -59,6 +62,22 @@ surprises (1991–2007 overlap) instead of the Cholesky timing restriction.
   better identification does what more information did in the FAVAR and BVAR19.
 * The bands are wide (instrument only 1991–2007, MPI below the strict weak-instrument threshold of about 23).
 
+**Forecasting in real time** (notebook 08): 245 forecast origins 1999-08 to 2019-12, each model estimated only on
+the FRED-MD vintage of its month and scored against vintage 2026-11. RMSE relative to an AR benchmark (below 1 =
+better), all origins except 2008-12:
+
+| | VAR4 | BVAR4 | BVAR17 | FAVAR |
+|---|---|---|---|---|
+| IP growth, 1 / 3 months | 1.08 / 1.18 | 1.02 / 1.10 | **0.91 / 0.85** | 1.03 / 1.11 |
+| CPI inflation, 1 / 12 months | 1.00 / 1.25 | 0.97 / 1.08 | 1.00 / 1.13 | 0.99 / 1.33 |
+| Funds rate (to 2007), 6 / 12 months | 1.39 / 1.42 | 1.19 / 1.20 | 1.03 / 0.88 | **0.82 / 0.74** |
+
+* The unrestricted VAR4 overfits and is the worst forecaster; shrinkage (BVAR4) improves it everywhere.
+* Only the information-rich models beat the AR: the medium BVAR for output, the FAVAR for the funds rate. Inflation
+  is hard to beat with any model.
+* In December 2008 the medium BVAR turned explosive (largest root 1.21), driven by the monetary base, which grew by
+  20–26 log points a month; without the base it is stable.
+
 ## Setup
 
 ```bash
@@ -69,6 +88,8 @@ pip install -r requirements.txt     # includes fredmd-realtime from GitHub
 
 ## References
 
+* Croushore, D. & Stark, T. (2001). A real-time data set for macroeconomists. *Journal of Econometrics* 105(1),
+  111–130.
 * Gertler, M. & Karadi, P. (2015). Monetary policy surprises, credit costs, and economic activity. *American
   Economic Journal: Macroeconomics* 7(1), 44–76.
 * Miranda-Agrippino, S. & Ricco, G. (2021). The transmission of monetary policy shocks. *American Economic Journal:
